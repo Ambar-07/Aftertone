@@ -1,0 +1,51 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build and verify APK
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -n 1)"
+          PLATFORM="$(ls -d "$SDK"/platforms/android-[0-9]* | sort -V | tail -n 1)/android.jar"
+          # shortcut: ephemeral keystore per run; add a repository secret if in-place CI upgrades are needed
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android \
+            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=AppleMusicTV,O=Community,C=US"
+          make SDK="$SDK" BT="$BT" PLATFORM="$PLATFORM" JAVA_HOME="$JAVA_HOME"
+          "$BT/apksigner" verify --min-sdk-version 28 build/amtv.apk
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" build/amtv.apk \
+            --title "Apple Music for Android TV $TAG" \
+            --notes "Android 9+ (API 28+) APK with Apple TV-inspired UI, SF Pro typography, flowy album-art color mesh, synced lyrics, and 1 GB RAM / Mali-450 optimizations."
+
+      - name: Upload APK artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: amtv-apk
+          path: build/amtv.apk
