@@ -20,17 +20,38 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Prepare signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          STORE_PASS: ${{ secrets.SIGNING_STORE_PASS }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.SIGNING_KEY_PASS }}
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$HOME/.android/release.keystore"
+            echo "KS=$HOME/.android/release.keystore" >> "$GITHUB_ENV"
+            echo "KS_PASS=${STORE_PASS:-android}" >> "$GITHUB_ENV"
+            echo "KS_ALIAS=${KEY_ALIAS:-androiddebugkey}" >> "$GITHUB_ENV"
+            echo "KS_KEY_PASS=${KEY_PASS:-${STORE_PASS:-android}}" >> "$GITHUB_ENV"
+          else
+            # shortcut: ephemeral keystore per run when SIGNING_KEYSTORE_B64 secret is unset
+            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android \
+              -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=AppleMusicTV,O=Community,C=US"
+            echo "KS=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+            echo "KS_PASS=android" >> "$GITHUB_ENV"
+            echo "KS_ALIAS=androiddebugkey" >> "$GITHUB_ENV"
+            echo "KS_KEY_PASS=android" >> "$GITHUB_ENV"
+          fi
+
       - name: Build and verify APK
         run: |
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -n 1)"
           PLATFORM="$(ls -d "$SDK"/platforms/android-[0-9]* | sort -V | tail -n 1)/android.jar"
-          # shortcut: ephemeral keystore per run; add a repository secret if in-place CI upgrades are needed
-          mkdir -p "$HOME/.android"
-          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android \
-            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=AppleMusicTV,O=Community,C=US"
-          make SDK="$SDK" BT="$BT" PLATFORM="$PLATFORM" JAVA_HOME="$JAVA_HOME"
+          make SDK="$SDK" BT="$BT" PLATFORM="$PLATFORM" JAVA_HOME="$JAVA_HOME" \
+            KEYSTORE="$KS" KS_PASS="$KS_PASS" KS_ALIAS="$KS_ALIAS" KEY_PASS="$KS_KEY_PASS"
           "$BT/apksigner" verify --min-sdk-version 28 build/amtv.apk
 
       - name: Publish GitHub Release
@@ -41,7 +62,7 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           gh release create "$TAG" build/amtv.apk \
             --title "Apple Music for Android TV $TAG" \
-            --notes "Android 9+ (API 28+) APK with Apple TV-inspired UI, SF Pro typography, flowy album-art color mesh, synced lyrics, and 1 GB RAM / Mali-450 optimizations."
+            --notes "Android 9+ (API 28+) APK with Apple TV-inspired UI, SF Pro typography, flowy album-art color mesh, synced lyrics, Radio storefront fix, and 1 GB RAM / Mali-450 optimizations."
 
       - name: Upload APK artifact
         if: github.event_name == 'workflow_dispatch'

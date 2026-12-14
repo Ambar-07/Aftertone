@@ -3,6 +3,9 @@ SDK       ?= $(HOME)/Library/Android/sdk
 BT        ?= $(SDK)/build-tools/36.0.0
 PLATFORM  ?= $(SDK)/platforms/android-36/android.jar
 KEYSTORE  ?= $(HOME)/.android/debug.keystore
+KS_PASS   ?= android
+KS_ALIAS  ?= androiddebugkey
+KEY_PASS  ?= android
 JAVA_HOME ?= $(shell /usr/libexec/java_home -v 17)
 export JAVA_HOME
 export PATH := $(JAVA_HOME)/bin:$(PATH)
@@ -43,8 +46,8 @@ $(APK): AndroidManifest.xml $(SRC) $(RES) $(ASSETS)
 	$(BT)/d8 --release --min-api 28 --lib $(PLATFORM) --output $(B) $$(find $(B)/classes -name '*.class')
 	cd $(B) && zip -q app.unsigned.apk classes.dex
 	$(BT)/zipalign -f -p 4 $(B)/app.unsigned.apk $(B)/app.aligned.apk
-	$(BT)/apksigner sign --ks $(KEYSTORE) --ks-pass pass:android --ks-key-alias androiddebugkey \
-		--key-pass pass:android --out $@ $(B)/app.aligned.apk
+	$(BT)/apksigner sign --ks $(KEYSTORE) --ks-pass pass:$(KS_PASS) --ks-key-alias $(KS_ALIAS) \
+		--key-pass pass:$(KEY_PASS) --out $@ $(B)/app.aligned.apk
 	@ls -lh $@
 
 install: $(APK)

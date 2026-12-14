@@ -219,10 +219,10 @@
 
   S.radio = function (s) {
     load(s, async () => {
-      let d = (await T.api('/v1/editorial/{sf}/groupings/168577', { platform: 'web', include: 'tabs',
-        extend: 'editorialArtwork', 'limit[contents]': 12 }, 0, true).catch(() => null));
+      let d = await T.api('/v1/editorial/{sf}/groupings', { name: 'radio', platform: 'web', include: 'tabs',
+        extend: 'editorialArtwork', 'limit[contents]': 12 }, 0, true).catch(() => null);
       if (!d || !d.data || !d.data[0]) {
-        d = await T.api('/v1/editorial/{sf}/groupings', { name: 'radio', platform: 'web', include: 'tabs',
+        d = await T.api('/v1/editorial/{sf}/groupings/168577', { platform: 'web', include: 'tabs',
           extend: 'editorialArtwork', 'limit[contents]': 12 }, 0, true);
       }
       const g = d && d.data && d.data[0];
