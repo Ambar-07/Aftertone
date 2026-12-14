@@ -1,16 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="2.5"
-        android:scaleY="2.5"
-        android:translateX="24"
-        android:translateY="24">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M12,3v10.55c-0.59,-0.34 -1.27,-0.55 -2,-0.55 -2.21,0 -4,1.79 -4,4s1.79,4 4,4 4,-1.79 4,-4V7h4V3h-6z" />
-    </group>
+    <!-- 5-bar sculpted acoustic wave emblem centered in 108dp adaptive safe zone -->
+    <path
+        android:fillColor="#D9FFFFFF"
+        android:pathData="M31.5,47a3.5,3.5 0 0,1 7,0v14a3.5,3.5 0 0,1 -7,0z" />
+    <path
+        android:fillColor="#F2FFFFFF"
+        android:pathData="M41,38.5a3.5,3.5 0 0,1 7,0v31a3.5,3.5 0 0,1 -7,0z" />
+    <path android:pathData="M50.5,30a3.5,3.5 0 0,1 7,0v48a3.5,3.5 0 0,1 -7,0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="26"
+                android:endX="54"
+                android:endY="82"
+                android:startColor="#FFFFFFFF"
+                android:endColor="#FFFFB3C1" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#F2FFFFFF"
+        android:pathData="M60,36a3.5,3.5 0 0,1 7,0v36a3.5,3.5 0 0,1 -7,0z" />
+    <path
+        android:fillColor="#D9FFFFFF"
+        android:pathData="M69.5,45a3.5,3.5 0 0,1 7,0v18a3.5,3.5 0 0,1 -7,0z" />
 </vector>
