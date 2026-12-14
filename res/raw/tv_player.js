@@ -60,13 +60,15 @@
 .np:not(.nolyr) .ar { text-align: left; padding: 0; max-width: 266px; font-size: 14px; color: rgba(255,255,255,.66); }
 .np.nolyr .right { display: none; }
 
-.np .right { position: absolute; left: 382px; right: 60px; top: 24px; bottom: 118px; overflow: hidden; contain: strict; }
+.np .right { position: absolute; left: 382px; right: 56px; top: 24px; bottom: 118px; overflow: hidden; contain: strict; }
 .np.idle:not(.nolyr) .right { bottom: 32px; }
-.np .lyr { position: absolute; left: 0; right: 0; top: 0; padding: 28px 0 60px; transition: transform .52s cubic-bezier(.22,1,.36,1); will-change: transform; }
-.np .ln { font-size: 33px; font-weight: 700; line-height: 1.22; letter-spacing: -.025em; margin: 0 0 26px; color: rgba(255,255,255,.92);
-  opacity: .32; transform: scale(.93); transform-origin: 0 50%; transition: opacity .32s ease, transform .36s ease-out; }
-.np .ln.past { opacity: .14; transform: scale(.91); }
-.np .ln.act { opacity: 1; transform: none; color: #fff; }
+.np .lyr { position: absolute; left: 0; right: 0; top: 0; padding: 24px 8px 48px 4px; transition: transform .52s cubic-bezier(.22,1,.36,1); will-change: transform; }
+.np .ln { font-size: 32px; font-weight: 700; line-height: 1.32; letter-spacing: -.025em; margin: 0 0 24px; color: rgba(255,255,255,.92);
+  opacity: .34; transform: scale(.94); transform-origin: 0 50%; transition: opacity .34s ease, transform .36s ease-out; }
+.np .ln.past { opacity: .16; transform: scale(.92); }
+.np .ln.edge { opacity: .12; }
+.np .ln.far { opacity: 0 !important; pointer-events: none; }
+.np .ln.act { opacity: 1 !important; transform: none; color: #fff; }
 .np .ln.act.wline { color: rgba(255,255,255,.46); }
 .np .ln.duet { text-align: right; transform-origin: 100% 50%; }
 .np .ln.plain { opacity: .86; transform: none; color: #fff; }
@@ -347,11 +349,13 @@
     function goIdle() {
       s.el.classList.add('idle');
       if (s.el.contains(T.cur())) T.focus(bPlay);
+      clipLines();
     }
     const wake = () => {
       s.el.classList.remove('idle');
       lastFill = -1;
       paintProgress();
+      clipLines();
       clearTimeout(idleTimer);
       idleTimer = setTimeout(goIdle, T.cur() === pr ? 15000 : CHROME_MS);
     };
@@ -478,10 +482,24 @@
     }
 
     // ---- lyrics
-    let lines = null, lineEls = [], active = -1, tickTimer = 0, lyricsId = '';
+    let lines = null, lineEls = [], active = -1, tickTimer = 0, lyricsId = '', scrollY = 0;
+    function clipLines() {
+      if (!lineEls.length || s.el.hidden || !showLyr) return;
+      const H = right.clientHeight;
+      if (!H) return;
+      for (let i = 0; i < lineEls.length; i++) {
+        const el = lineEls[i];
+        const top = el.offsetTop - scrollY, bot = top + el.offsetHeight;
+        const far = i !== active && (top < 6 || bot > H - 6);
+        const edge = !far && i !== active && (top < 42 || bot > H - 54);
+        el.classList.toggle('far', far);
+        el.classList.toggle('edge', edge);
+      }
+    }
     function showLyrics(list) {
       lines = list;
       active = -1;
+      scrollY = 0;
       lineEls = list.map((l) => {
         const el = h('div', 'ln' + (l.words.length ? ' wline' : '') + (l.duet ? ' duet' : '') + (l.s >= 0 ? '' : ' plain'));
         if (l.words.length) l.words.forEach((w, i) => { el.append(w.el = h('span', 'w', w.t)); if (i < l.words.length - 1) el.append(' '); });
@@ -497,6 +515,7 @@
 
     function upNext() {
       lines = null;
+      lineEls = [];
       const items = (mk.queue && mk.queue.items) || [], at = (mk.queue && mk.queue.position) || 0;
       const next = items.slice(at + 1, at + 7);
       lyr.style.transform = '';
@@ -510,9 +529,10 @@
 
     function scrollTo(i, animate) {
       const el = lineEls[i];
-      const y = el ? el.offsetTop - right.clientHeight * 0.3 : 0;
+      scrollY = Math.max(0, el ? el.offsetTop - right.clientHeight * 0.3 : 0);
       lyr.style.transition = animate === false ? 'none' : '';
-      lyr.style.transform = 'translateY(' + (-Math.max(0, y)) + 'px)';
+      lyr.style.transform = 'translateY(' + (-scrollY) + 'px)';
+      clipLines();
     }
 
     function tick() {
@@ -524,7 +544,11 @@
       const L = lines[passed];
       const now = L && t <= Math.max(L.e, L.bg ? L.bg.e || 0 : 0) + 250 ? passed : -1;
       const timed = lines.length > 0 && lines[0].s >= 0;
-      interlude.classList.toggle('on', timed && now < 0 && passed < 0 && t < lines[0].s);
+      const showDots = timed && now < 0 && passed < 0 && t < lines[0].s;
+      if (interlude.classList.contains('on') !== showDots) {
+        interlude.classList.toggle('on', showDots);
+        clipLines();
+      }
       if (now !== active) {
         if (active >= 0) {
           lineEls[active].classList.remove('act');
@@ -534,6 +558,7 @@
         lineEls.forEach((el, i) => el.classList.toggle('past', i < passed && i !== active));
         if (active >= 0) lineEls[active].classList.add('act');
         if (passed >= 0) scrollTo(active >= 0 ? active : passed);
+        else clipLines();
       }
       let next = Infinity;
       if (active >= 0) {
