@@ -7,7 +7,7 @@
   &nbsp;
   <img src="https://img.shields.io/badge/Android-9%2B%20(API%2028)-1c1c22?style=for-the-badge" alt="Android 9+">
   &nbsp;
-  <img src="https://img.shields.io/badge/APK-~195%20KB-1c1c22?style=for-the-badge" alt="195 KB APK">
+  <img src="https://img.shields.io/badge/APK-~157%20KB-1c1c22?style=for-the-badge" alt="157 KB APK">
   &nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1c1c22?style=for-the-badge" alt="MIT License"></a>
 </p>
@@ -118,7 +118,7 @@ Profiled live via Chrome DevTools Protocol (`tools/cdp.mjs`) on a **Xiaomi Mi TV
 
 | Metric | Measured on Mi TV 4A |
 |---|---|
-| Signed APK size | ~195 KB (zero external JARs/SDKs or native libraries) |
+| Signed APK size | ~157 KB (zero external JARs/SDKs or native libraries) |
 | GPU composited layers (Now Playing + lyrics) | 21 (reduced from 76) |
 | Main-thread JS CPU during playback | ~4% |
 | Style / Layout cost during playback | ~3% style / 0% layout |
