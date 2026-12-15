@@ -220,12 +220,12 @@ public class MainActivity extends Activity {
     private View makeSplash() {
         float dp = getResources().getDisplayMetrics().density;
         FrameLayout f = new FrameLayout(this);
-        f.setBackgroundColor(0xFF0C0D10);
+        f.setBackgroundColor(0xFF120F1B);
 
         android.graphics.drawable.GradientDrawable glowBg = new android.graphics.drawable.GradientDrawable();
         glowBg.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
-        glowBg.setColors(new int[] { 0x44FA233B, 0x14FB5C74, 0x00000000 });
-        glowBg.setGradientRadius(240 * dp);
+        glowBg.setColors(new int[] { 0x48641625, 0x26542CCD, 0x00000000 });
+        glowBg.setGradientRadius(250 * dp);
         View glow = new View(this);
         glow.setBackground(glowBg);
         f.addView(glow, new FrameLayout.LayoutParams((int) (480 * dp), (int) (480 * dp), Gravity.CENTER));
@@ -699,7 +699,7 @@ public class MainActivity extends Activity {
             | PlaybackState.ACTION_SEEK_TO | PlaybackState.ACTION_FAST_FORWARD | PlaybackState.ACTION_REWIND;
 
     private void initMediaSession() {
-        mediaSession = new MediaSession(this, "AppleMusicTV");
+        mediaSession = new MediaSession(this, "Aftertone");
         mediaSession.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
         Intent launch = new Intent(this, MainActivity.class);
         mediaSession.setSessionActivity(PendingIntent.getActivity(this, 0, launch,

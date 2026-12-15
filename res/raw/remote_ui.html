@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AMTV Remote">
+<meta name="apple-mobile-web-app-title" content="Aftertone">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b0b0f">
+<meta name="theme-color" content="#120f1b">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon.svg">
-<title>Apple Music TV Remote</title>
+<title>Aftertone Remote</title>
 <style>
 :root { --bg:#0b0b0f; --accent:#fa233b; --tint:#1d1d26; --card:rgba(255,255,255,.075); --line:rgba(255,255,255,.1); --muted:rgba(255,255,255,.6); }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -23,6 +23,9 @@ html,body { margin:0; padding:0; height:100%; background:var(--bg); color:#f5f5f
   padding-top:env(safe-area-inset-top); }
 header { display:flex; align-items:center; justify-content:space-between; padding:12px 18px 8px; flex:none; }
 .brand { display:flex; align-items:center; gap:9px; font-weight:700; font-size:15px; letter-spacing:-.01em; }
+.brand-mark { width:20px; height:20px; border-radius:6px; background:#1c1729; border:1px solid rgba(204,191,255,.24);
+  display:inline-flex; align-items:center; justify-content:center; flex:none; }
+.brand-mark svg { width:12px; height:12px; fill:#ccbfff; }
 .dot { width:8px; height:8px; border-radius:50%; background:#636366; transition:background .3s; }
 .dot.ok { background:#30d158; }
 .dot.err { background:#ff453a; }
@@ -200,7 +203,7 @@ nav button.on { color:var(--accent); }
 <div class="bg-glow" id="glow"></div>
 <div class="app">
   <header>
-    <div class="brand"><span class="dot" id="dot"></span><span id="connTxt">Apple Music TV</span></div>
+    <div class="brand"><span class="brand-mark"><svg viewBox="0 0 78 77"><path fill-rule="evenodd" clip-rule="evenodd" d="M0 77L26.1834 9.14851C28.2992 3.0495 32.5309 0 38.8784 0C45.2259 0 49.4575 3.0495 51.5734 9.14851L77.7568 77H58.7143L51.5734 56.4158L23.0097 65.5644L19.0425 77H0ZM26.9768 51.0792L49.1931 44.2178L38.8784 19.0594L26.9768 51.0792Z"/></svg></span><span class="dot" id="dot"></span><span id="connTxt">Aftertone</span></div>
     <div class="hdr-right">
       <button class="hdr-btn" id="openDpad" type="button">TV Pad</button>
     </div>
@@ -298,8 +301,8 @@ nav button.on { color:var(--accent); }
 
 <div class="lock" id="lock">
   <div class="lock-card">
-    <h2>Connect to TV</h2>
-    <p id="lockMsg">Enter the 8-character code shown on your TV in Settings -> Phone &amp; Laptop Remote, or scan the QR code.</p>
+    <h2>Connect to Aftertone</h2>
+    <p id="lockMsg">Enter the 8-character code shown in Aftertone on your TV under Settings -> Phone &amp; Laptop Remote, or scan the QR code.</p>
     <form class="pair-form" id="pairForm">
       <input type="text" id="pairInput" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12">
       <button type="submit" id="pairBtn">Connect</button>
@@ -420,7 +423,7 @@ nav button.on { color:var(--accent); }
     if (!s || !s.ok) return;
     $('lock').classList.remove('on');
     $('dot').className = 'dot ok';
-    $('connTxt').textContent = 'Apple Music TV';
+    $('connTxt').textContent = 'Aftertone';
     renderVol(s);
     if (typeof s.hasItem !== 'boolean') return;
     st = Object.assign({}, st || {}, s, { at: performance.now() });
@@ -592,7 +595,7 @@ nav button.on { color:var(--accent); }
         $('pairErr').textContent = 'Incorrect code — check Settings -> Phone & Laptop Remote on your TV.';
       }
     } catch (err) {
-      $('pairErr').textContent = 'Could not connect to TV. Make sure Apple Music is open on your TV.';
+      $('pairErr').textContent = 'Could not connect to TV. Make sure Aftertone is open on your TV.';
     } finally {
       $('pairBtn').disabled = false;
     }

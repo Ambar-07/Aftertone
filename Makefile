@@ -39,7 +39,7 @@ all: $(APK)
 $(APK): AndroidManifest.xml $(SRC) $(RES) $(ASSETS)
 	rm -rf $(B) && mkdir -p $(B)/classes
 	$(BT)/aapt2 compile --dir res -o $(B)/res.zip
-	sed $(if $(DEV),'s|android:label="@string/app_name"|android:label="AMTV Dev"|','') AndroidManifest.xml > $(B)/AndroidManifest.xml
+	sed $(if $(DEV),'s|android:label="@string/app_name"|android:label="Aftertone Dev"|','') AndroidManifest.xml > $(B)/AndroidManifest.xml
 	$(BT)/aapt2 link -I $(PLATFORM) --manifest $(B)/AndroidManifest.xml $(if $(DEV),--rename-manifest-package $(PKG)) \
 		-A assets -o $(B)/app.unsigned.apk $(B)/res.zip
 	javac -source 8 -target 8 -parameters -Xlint:-options -encoding UTF-8 -bootclasspath $(PLATFORM):$(BT)/core-lambda-stubs.jar -d $(B)/classes $(SRC)

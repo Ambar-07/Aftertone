@@ -1,59 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Original 16:9 Android TV launcher tile -->
+<!-- Aftertone 16:9 Android TV launcher banner -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="320dp"
     android:height="180dp"
     android:viewportWidth="320"
     android:viewportHeight="180">
+    <!-- Crimson to midnight obsidian to deep violet gradient matching Aftertone banner -->
     <path android:pathData="M0,0h320v180h-320z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
                 android:startX="0"
-                android:startY="0"
+                android:startY="90"
                 android:endX="320"
-                android:endY="180"
-                android:startColor="#FF1B1520"
-                android:centerColor="#FF111218"
-                android:endColor="#FF090A0D" />
+                android:endY="90"
+                android:startColor="#FF641625"
+                android:centerColor="#FF1A121D"
+                android:endColor="#FF2E1F49" />
         </aapt:attr>
     </path>
+    <!-- Soft radial glow behind centered icon tile -->
     <path android:pathData="M0,0h320v180h-320z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="radial"
                 android:centerX="160"
-                android:centerY="88"
-                android:gradientRadius="135"
-                android:startColor="#CCFA233B"
-                android:centerColor="#44C81A45"
+                android:centerY="90"
+                android:gradientRadius="108"
+                android:startColor="#55FA233B"
+                android:centerColor="#28542CCD"
                 android:endColor="#00000000" />
         </aapt:attr>
     </path>
-    <!-- 5-bar acoustic wave emblem centered -->
+    <!-- Centered frosted Aftertone icon tile -->
     <path
-        android:fillColor="#D9FFFFFF"
-        android:pathData="M111,76a6.5,6.5 0 0,1 13,0v28a6.5,6.5 0 0,1 -13,0z" />
-    <path
-        android:fillColor="#F2FFFFFF"
-        android:pathData="M132,60a6.5,6.5 0 0,1 13,0v60a6.5,6.5 0 0,1 -13,0z" />
-    <path android:pathData="M153.5,43a6.5,6.5 0 0,1 13,0v94a6.5,6.5 0 0,1 -13,0z">
+        android:strokeWidth="1.2"
+        android:strokeColor="#38FFFFFF"
+        android:pathData="M134,38h52a24,24 0 0,1 24,24v56a24,24 0 0,1 -24,24h-52a24,24 0 0,1 -24,-24v-56a24,24 0 0,1 24,-24z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
-                android:startX="160"
-                android:startY="36"
-                android:endX="160"
-                android:endY="144"
-                android:startColor="#FFFFFFFF"
-                android:endColor="#FFFFB8C6" />
+                android:startX="110"
+                android:startY="38"
+                android:endX="210"
+                android:endY="142"
+                android:startColor="#CC6D1B30"
+                android:centerColor="#E0251A36"
+                android:endColor="#E62B204B" />
         </aapt:attr>
     </path>
-    <path
-        android:fillColor="#F2FFFFFF"
-        android:pathData="M175,55a6.5,6.5 0 0,1 13,0v70a6.5,6.5 0 0,1 -13,0z" />
-    <path
-        android:fillColor="#D9FFFFFF"
-        android:pathData="M196,72a6.5,6.5 0 0,1 13,0v36a6.5,6.5 0 0,1 -13,0z" />
+    <!-- Aftertone master symbol -->
+    <group
+        android:translateX="133.56"
+        android:translateY="63.82"
+        android:scaleX="0.68"
+        android:scaleY="0.68">
+        <path
+            android:fillColor="#FFF5F0FF"
+            android:fillType="evenOdd"
+            android:pathData="M0,77L26.1834,9.14851C28.2992,3.0495 32.5309,0 38.8784,0C45.2259,0 49.4575,3.0495 51.5734,9.14851L77.7568,77H58.7143L51.5734,56.4158L23.0097,65.5644L19.0425,77H0ZM26.9768,51.0792L49.1931,44.2178L38.8784,19.0594L26.9768,51.0792Z" />
+    </group>
 </vector>

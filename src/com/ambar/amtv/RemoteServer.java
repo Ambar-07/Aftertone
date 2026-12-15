@@ -47,16 +47,15 @@ final class RemoteServer {
     private static final int SOCKET_TIMEOUT_MS = 3500;
     private static final int AUTH_FAIL_LIMIT = 10;
     private static final long AUTH_WINDOW_MS = 60_000L;
-    private static final byte[] MANIFEST_JSON = ("{\"name\":\"Apple Music TV Remote\",\"short_name\":\"AMTV Remote\","
-            + "\"display\":\"standalone\",\"background_color\":\"#0b0b0f\",\"theme_color\":\"#0b0b0f\","
+    private static final byte[] MANIFEST_JSON = ("{\"name\":\"Aftertone Remote\",\"short_name\":\"Aftertone\","
+            + "\"display\":\"standalone\",\"background_color\":\"#120f1b\",\"theme_color\":\"#120f1b\","
             + "\"icons\":[{\"src\":\"/icon.svg\",\"sizes\":\"any\",\"type\":\"image/svg+xml\"}]}").getBytes(StandardCharsets.UTF_8);
     private static final byte[] ICON_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'>"
-            + "<rect width='128' height='128' rx='28' fill='#141418'/>"
-            + "<rect x='26' y='52' width='12' height='24' rx='6' fill='#fa233b'/>"
-            + "<rect x='43' y='38' width='12' height='52' rx='6' fill='#fa233b'/>"
-            + "<rect x='60' y='26' width='12' height='76' rx='6' fill='#ff4f64'/>"
-            + "<rect x='77' y='40' width='12' height='48' rx='6' fill='#fa233b'/>"
-            + "<rect x='94' y='54' width='12' height='20' rx='6' fill='#fa233b'/></svg>").getBytes(StandardCharsets.UTF_8);
+            + "<rect width='128' height='128' rx='28' fill='#1c1729'/>"
+            + "<g transform='translate(29.8 30.1) scale(0.88)'>"
+            + "<path fill-rule='evenodd' clip-rule='evenodd' fill='#ccbfff' "
+            + "d='M0 77L26.1834 9.14851C28.2992 3.0495 32.5309 0 38.8784 0C45.2259 0 49.4575 3.0495 51.5734 9.14851L77.7568 77H58.7143L51.5734 56.4158L23.0097 65.5644L19.0425 77H0ZM26.9768 51.0792L49.1931 44.2178L38.8784 19.0594L26.9768 51.0792Z'/>"
+            + "</g></svg>").getBytes(StandardCharsets.UTF_8);
 
     private final byte[] uiHtml;
     private final Handler handler;

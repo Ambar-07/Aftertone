@@ -38,7 +38,7 @@ jobs:
             # shortcut: ephemeral keystore per run when SIGNING_KEYSTORE_B64 secret is unset
             keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android \
               -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=AppleMusicTV,O=Community,C=US"
+              -dname "CN=Aftertone,O=Community,C=US"
             echo "KS=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
             echo "KS_PASS=android" >> "$GITHUB_ENV"
             echo "KS_ALIAS=androiddebugkey" >> "$GITHUB_ENV"
@@ -61,8 +61,8 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           gh release create "$TAG" build/amtv.apk \
-            --title "Apple Music for Android TV $TAG" \
-            --notes "Android 9+ (API 28+) APK (package com.ambar.amtv) with native tvOS-inspired UI, Phone & Laptop LAN Remote (QR + persistent code + Library/Search/Queue/Volume), Android MediaSession, SF Pro synced lyrics, smooth loading ring, and 1 GB RAM / Mali-450 optimizations."
+            --title "Aftertone $TAG" \
+            --notes "Aftertone $TAG — Android 9+ (API 28+) Apple Music client for Android TV with new Aftertone branding, native tvOS-inspired UI, Phone & Laptop LAN Remote, Library tab, Android MediaSession, SF Pro synced lyrics, smooth loading rings, and 1 GB RAM / Mali-450 optimizations."
 
       - name: Upload APK artifact
         if: github.event_name == 'workflow_dispatch'

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" width="100%" alt="Apple Music for Android TV">
+  <img src="docs/banner.png" width="100%" alt="Aftertone — An open-source Apple Music client for Android TV">
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 
 ---
 
-An open-source, ultra-lightweight Apple Music client for **Android TV 9+ and Google TV** — built to bring a native Apple TV-inspired experience (`SF Pro` typography, flowy album-art backgrounds, synced lyrics, and full D-pad navigation) even to older 1 GB RAM televisions like the Xiaomi Mi TV 4A.
+**Aftertone** is an open-source, ultra-lightweight Apple Music client for **Android TV 9+ and Google TV** — built to bring a native Apple TV-inspired experience (`SF Pro` typography, flowy album-art backgrounds, synced lyrics, and full D-pad navigation) even to older 1 GB RAM televisions like the Xiaomi Mi TV 4A.
 
 Everything plays through Apple's official web player ([music.apple.com](https://music.apple.com)) inside an Android WebView using your TV's built-in Widevine DRM. No token extraction, no DRM bypass, and zero third-party servers.
 
@@ -63,7 +63,7 @@ Control playback, TV volume, your Apple Music library, search, and queue from **
 ## Highlights
 
 - **Runs on Android 9+ (API 28+) and 32-bit ARM TVs:** lowered `minSdkVersion` and `d8 --min-api` to 28 with zero native `.so` binaries, fixing package parsing errors on older TVs such as Xiaomi Mi TV 4A.
-- **Native tvOS-inspired interface:** floating glass navigation bar, Top Picks cards with category eyebrows and color-matched footers, clean text-only Library pills, frosted grouped Settings, a minimal fast-lifting launch screen, and a custom acoustic-wave icon and TV banner.
+- **Native tvOS-inspired interface:** floating glass navigation bar, Top Picks cards with category eyebrows and color-matched footers, clean text-only Library pills, frosted grouped Settings, a minimal fast-lifting launch screen, and the custom **Aftertone** icon and TV banner.
 - **Real Apple `SF Pro` typography:** renders the UI and lyrics in Apple's variable `SF Pro` font loaded by `music.apple.com` with optical display tracking.
 - **Built-in Phone & Laptop Remote:** hardened, opt-in local Wi-Fi web controller with offline ISO 18004 QR code, persistent 8-character pairing code, PWA Home Screen support, Library/Playlists/Search/Queue/Volume control, and a responsive 2-column desktop view with keyboard shortcuts.
 - **Native Android `MediaSession`:** exposes live playback state, metadata, and transport controls to HDMI-CEC remotes, Google TV remote, Bluetooth headsets, and Android TV's Now Playing system controls.
