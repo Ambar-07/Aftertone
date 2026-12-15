@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ambar-07/AppleMusic-For-Android-TV/releases/latest/download/amtv.apk"><img src="https://img.shields.io/github/v/release/Ambar-07/AppleMusic-For-Android-TV?label=Download%20APK&color=fa233b&style=for-the-badge" alt="Download APK"></a>
+  <a href="https://github.com/Ambar-07/AppleMusicTV/releases/latest/download/amtv.apk"><img src="https://img.shields.io/github/v/release/Ambar-07/AppleMusicTV?label=Download%20APK&color=fa233b&style=for-the-badge" alt="Download APK"></a>
   &nbsp;
   <img src="https://img.shields.io/badge/Android-9%2B%20(API%2028)-1c1c22?style=for-the-badge" alt="Android 9+">
   &nbsp;
@@ -82,12 +82,12 @@ Control playback, TV volume, your Apple Music library, search, and queue from **
 1. Install **Downloader** (by AFTVnews) from Google Play on your TV and allow **Unknown sources** for it in TV Settings.
 2. Enter the latest release URL:
    ```text
-   https://github.com/Ambar-07/AppleMusic-For-Android-TV/releases/latest/download/amtv.apk
+   https://github.com/Ambar-07/AppleMusicTV/releases/latest/download/amtv.apk
    ```
 3. Press **Install**, then **Open**.
 
 ### Option 2 — USB stick / LocalSend / Send Files to TV
-1. Download [amtv.apk](https://github.com/Ambar-07/AppleMusic-For-Android-TV/releases/latest/download/amtv.apk) on your phone or PC.
+1. Download [amtv.apk](https://github.com/Ambar-07/AppleMusicTV/releases/latest/download/amtv.apk) on your phone or PC.
 2. Send it to the TV and install via any TV file manager.
 
 ### Option 3 — ADB
@@ -165,8 +165,8 @@ No Gradle is used — the build invokes Android SDK tools directly (`aapt2`, `ja
 Requirements: **Android SDK** (`build-tools`, `platforms/android-34` or newer), **JDK 17+**, `adb`.
 
 ```bash
-git clone https://github.com/Ambar-07/AppleMusic-For-Android-TV.git
-cd AppleMusic-For-Android-TV
+git clone https://github.com/Ambar-07/AppleMusicTV.git
+cd AppleMusicTV
 make                                   # builds build/amtv.apk
 make install TV=192.168.1.50:5555      # installs via ADB
 make start
