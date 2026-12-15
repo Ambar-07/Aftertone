@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" width="100%" alt="Aftertone — An open-source Apple Music client for Android TV">
+  <img src="docs/aftertone-banner.png" width="100%" alt="Aftertone — An open-source Apple Music client for Android TV">
 </p>
 
 <p align="center">
