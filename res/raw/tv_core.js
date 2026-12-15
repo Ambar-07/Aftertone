@@ -197,8 +197,20 @@
   const ambA = h('div', 'ambient'), ambB = h('div', 'ambient');
   const toastEl = h('div', 'toast');
   const layer = h('div', 'layer');                          // menus and dialogs
-  const spinner = (cls) => h('div', cls, h('div', 'sp', [0, 1, 2, 3, 4, 5, 6, 7].map((k) =>
-    h('i', { style: 'transform:rotate(' + k * 45 + 'deg);opacity:' + (1 - k * 0.11).toFixed(2) }))));
+  const svgEl = (tag, attrs) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  };
+  const spinner = (cls) => {
+    const svg = svgEl('svg', { class: 'sp', viewBox: '0 0 28 28', 'aria-hidden': 'true' });
+    svg.append(
+      svgEl('circle', { class: 'trk', cx: '14', cy: '14', r: '10.5', fill: 'none', 'stroke-width': '2.6' }),
+      svgEl('circle', { class: 'arc', cx: '14', cy: '14', r: '10.5', fill: 'none', 'stroke-width': '2.6', 'stroke-linecap': 'round', 'stroke-dasharray': '24 66' })
+    );
+    return h('div', cls, svg);
+  };
+  T.spinner = spinner;
   const busyEl = spinner('busy');
   root.append(nav, stage, ambA, ambB, toastEl, layer, busyEl);
 
@@ -360,20 +372,28 @@ h2 { font-size: 19px; font-weight: 700; letter-spacing: -.02em; margin: 0 52px 6
 .skel { display: flex; gap: 18px; padding: 14px 52px; }
 .skel div { width: 140px; height: 140px; border-radius: 12px; background: rgba(255,255,255,.06); flex: none; }
 
-.busy { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 18px; z-index: 15;
-  background: rgba(34,34,38,.92); border: 1px solid rgba(255,255,255,.1); display: none; pointer-events: none; }
-.busy.on { display: block; }
-.busy .sp { position: absolute; inset: 0; animation: amtvspin .9s steps(8) infinite; }
+.busy { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; z-index: 15;
+  background: rgba(24,24,28,.86); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 10px 28px rgba(0,0,0,.5);
+  display: none; align-items: center; justify-content: center; color: #fff; pointer-events: none; }
+.busy.on { display: flex; }
+.busy .sp { width: 24px; height: 24px; animation: amtvspin .75s linear infinite; }
 .busy:not(.on) .sp { animation: none; }
-.mspin { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
-  background: rgba(0,0,0,.58); z-index: 2; pointer-events: none; }
-.btn .mspin, .chip .mspin, .tb .mspin { transform: scale(.7); }
-.mspin .sp { position: absolute; inset: 0; animation: amtvspin .9s steps(8) infinite; will-change: transform; }
-.mspin i { position: absolute; left: 18.5px; top: 8px; width: 3px; height: 7px; border-radius: 1.5px; background: #fff; transform-origin: 1.5px 12px; }
-.item, .btn, .chip { position: relative; }
-.card.loading .art img, .card.loading .art .noart, .spot.loading .art img, .pick.loading .art img { opacity: .45; transition: opacity .2s; }
-.item.loading > :not(.mspin), .btn.loading > :not(.mspin), .chip.loading > :not(.mspin) { opacity: .4; transition: opacity .2s; }
-.busy i { position: absolute; left: 30.5px; top: 14px; width: 3px; height: 9px; border-radius: 2px; background: #fff; transform-origin: 1.5px 18px; }
+.mspin { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%;
+  background: rgba(18,18,22,.74); border: 1px solid rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center;
+  color: #fff; z-index: 2; pointer-events: none; }
+.mspin .sp { width: 20px; height: 20px; animation: amtvspin .75s linear infinite; will-change: transform; }
+.sp .trk { stroke: currentColor; opacity: .22; }
+.sp .arc { stroke: currentColor; }
+.item .mspin { left: auto; right: 14px; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 0; background: none; border: none; color: rgba(255,255,255,.85); }
+.item.focus .mspin { color: #111; }
+.item .mspin .sp { width: 18px; height: 18px; }
+.item.loading .d { opacity: 0; }
+.btn .mspin, .chip .mspin, .mi .mspin { width: 20px; height: 20px; margin: -10px 0 0 -10px; background: none; border: none; color: inherit; }
+.btn .mspin .sp, .chip .mspin .sp, .mi .mspin .sp { width: 18px; height: 18px; }
+.item, .btn, .chip, .mi { position: relative; }
+.card.loading .art img, .card.loading .art .noart, .spot.loading .art img, .pick.loading .art img { opacity: .48; transition: opacity .2s; }
+.item.loading > .tx { opacity: .72; transition: opacity .18s; }
+.btn.loading > :not(.mspin), .chip.loading > :not(.mspin), .mi.loading > :not(.mspin) { opacity: .2; transition: opacity .18s; }
 @keyframes amtvspin { to { transform: rotate(360deg); } }
 .toast { position: absolute; left: 50%; bottom: 36px; transform: translate(-50%, 20px); opacity: 0; z-index: 20;
   background: rgba(44,44,48,.94); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 10px 28px rgba(0,0,0,.55);
@@ -876,6 +896,25 @@ h2 { font-size: 19px; font-weight: 700; letter-spacing: -.02em; margin: 0 52px 6
   document.addEventListener('visibilitychange', onVisibility);
   listeners.push(() => { document.removeEventListener('visibilitychange', onVisibility); clearTimeout(eqTimer); });
 
+  // Sync playback state and metadata to Android's native MediaSession (HDMI-CEC, Google TV remote, Now Playing card).
+  let lastMsAt = 0, lastMsPos = -1, lastMsState = -1;
+  function pushMedia(force) {
+    if (!native.mediaState) return;
+    const mk = T.mk();
+    if (!mk) return;
+    const st = mk.playbackState || 0, pos = Math.round((mk.currentPlaybackTime || 0) * 1000);
+    const now = performance.now();
+    if (!force && st === lastMsState && lastMsPos >= 0) {
+      const est = lastMsPos + (st === 2 ? now - lastMsAt : 0);
+      if (Math.abs(pos - est) < 2200) return;
+    }
+    lastMsAt = now; lastMsPos = pos; lastMsState = st;
+    const np = mk.nowPlayingItem, a = (np && np.attributes) || {};
+    native.mediaState(st, pos, Math.round((mk.currentPlaybackDuration || 0) * 1000),
+      a.name || (np && np.title) || '', a.artistName || (np && np.artistName) || a.curatorName || '',
+      a.albumName || (np && np.albumName) || '');
+  }
+
   // Now-playing marker on the tab; the tab itself stays out of the bar until music first plays.
   let played = false, awake = null;
   function onState() {
@@ -964,6 +1003,162 @@ h2 { font-size: 19px; font-weight: 700; letter-spacing: -.02em; margin: 0 52px 6
           T.onFavorite && T.onFavorite(id, false);
         })).catch(fail);
       }
+    }
+  };
+
+  // Phone Remote API (called by MainActivity's LAN-only RemoteServer via JSON).
+  let remFavId = '', remFavVal = false;
+  function trackFavId(np) {
+    if (!np) return '';
+    const a = np.attributes || {};
+    return np.songId || (a.playParams && a.playParams.catalogId) || (/^\d+$/.test(np.id) ? np.id : '');
+  }
+  function trackState() {
+    const mk = T.mk();
+    if (!mk) return { ok: true, signedIn: false, playing: false, queue: [] };
+    const np = mk.nowPlayingItem;
+    const a = (np && np.attributes) || {};
+    const art = a.artwork || (np && np.artwork);
+    const fid = trackFavId(np);
+    if (fid && fid !== remFavId) {
+      remFavId = fid;
+      remFavVal = false;
+      T.isFavorite(fid).then((on) => { if (remFavId === fid) remFavVal = !!on; });
+    } else if (!fid) {
+      remFavId = '';
+      remFavVal = false;
+    }
+    const q = mk.queue || {};
+    const items = q.items || [];
+    const qpos = typeof q.position === 'number' ? q.position : -1;
+    const queue = [];
+    const start = Math.max(0, qpos);
+    for (let i = start; i < items.length && queue.length < 25; i++) {
+      const it = items[i], ia = (it && it.attributes) || {};
+      queue.push({
+        index: i,
+        title: ia.name || (it && it.title) || '',
+        artist: ia.artistName || (it && it.artistName) || '',
+        art: T.art(ia.artwork || (it && it.artwork), 80),
+      });
+    }
+    let lyr = false;
+    try { lyr = T.lyricsOn ? !!T.lyricsOn() : localStorage.getItem('amtv.lyrics') === '1'; } catch (e) {}
+    return {
+      ok: true,
+      signedIn: !!mk.isAuthorized,
+      playing: mk.playbackState === 2,
+      state: mk.playbackState || 0,
+      hasItem: !!np,
+      title: a.name || (np && np.title) || '',
+      artist: a.artistName || (np && np.artistName) || a.curatorName || '',
+      album: a.albumName || (np && np.albumName) || '',
+      art: T.art(art, 480),
+      bg: (art && art.bgColor) || '',
+      live: !!(np && (np.isLiveRadioStation || (np.type === 'stations' && a.isLive) || np.playbackType === 4)),
+      time: mk.currentPlaybackTime || 0,
+      duration: mk.currentPlaybackDuration || 0,
+      shuffle: !!mk.shuffleMode,
+      repeat: mk.repeatMode || 0,
+      hasFav: !!fid,
+      favorite: !!remFavVal,
+      lyrics: lyr,
+      qpos,
+      queue,
+    };
+  }
+  T.remoteApi = async function (reqId, action, p) {
+    const reply = (obj) => { try { native.remoteReply && native.remoteReply(reqId, JSON.stringify(obj)); } catch (e) {} };
+    try {
+      p = p || {};
+      const mk = T.mk();
+      if (action === 'state') return reply(trackState());
+      if (!mk) return reply({ ok: false, err: 'not_ready' });
+      if (action === 'cmd') {
+        const c = p.cmd;
+        if (c === 'play') await mk.play();
+        else if (c === 'pause') await mk.pause();
+        else if (c === 'toggle') await (mk.playbackState === 2 ? mk.pause() : mk.play());
+        else if (c === 'next') await mk.skipToNextItem();
+        else if (c === 'prev') await ((mk.currentPlaybackTime || 0) > 5 ? mk.seekToTime(0) : mk.skipToPreviousItem());
+        else if (c === 'shuffle') {
+          mk.shuffleMode = mk.shuffleMode ? 0 : 1;
+          T.toast(mk.shuffleMode ? T.t('Перемешивание включено') : T.t('Перемешивание выключено'));
+        } else if (c === 'repeat') {
+          mk.repeatMode = ((mk.repeatMode || 0) + 1) % 3;
+          T.toast([T.t('Повтор выключен'), T.t('Повтор песни'), T.t('Повтор всего')][mk.repeatMode]);
+        } else if (c === 'favorite') {
+          const fid = trackFavId(mk.nowPlayingItem);
+          if (!fid) return reply({ ok: false, err: 'no_track' });
+          const nextOn = !remFavVal;
+          await T.setFavorite(fid, nextOn);
+          remFavId = fid;
+          remFavVal = nextOn;
+          T.onFavorite && T.onFavorite(fid, nextOn);
+          T.toast(nextOn ? T.t('Добавлено в избранное') : T.t('Убрано из избранного'));
+        } else if (c === 'lyrics') {
+          if (T.toggleLyrics) T.toggleLyrics();
+          else {
+            let on = false;
+            try { on = localStorage.getItem('amtv.lyrics') !== '1'; localStorage.setItem('amtv.lyrics', on ? '1' : '0'); } catch (e) {}
+          }
+        }
+        return reply(trackState());
+      }
+      if (action === 'seek') {
+        const dur = mk.currentPlaybackDuration || 0;
+        if (dur > 0) await mk.seekToTime(Math.max(0, Math.min(dur - 0.5, Number(p.time) || 0)));
+        return reply(trackState());
+      }
+      if (action === 'playItem') {
+        await T.play({ type: p.type, id: p.id }, { shuffle: !!p.shuffle, el: null });
+        return reply(trackState());
+      }
+      if (action === 'playNext') {
+        await T.playNext({ type: p.type, id: p.id }, !!p.later);
+        return reply({ ok: true });
+      }
+      if (action === 'queueJump') {
+        if (typeof mk.changeToMediaAtIndex === 'function') await mk.changeToMediaAtIndex(p.index);
+        return reply(trackState());
+      }
+      if (action === 'library') {
+        const sec = p.section || 'playlists';
+        const cfg = sec === 'recent' ? ['/v1/me/library/recently-added', { limit: 25 }]
+          : sec === 'albums' ? ['/v1/me/library/albums', { limit: 100 }]
+          : ['/v1/me/library/playlists', { limit: 100, include: 'catalog' }];
+        const r = await T.api(cfg[0], cfg[1], 60e3);
+        const items = (r.data || []).filter((x) => QUEUE_KEY[x.type] && !/video/.test(x.type)).map((x) => {
+          const a = x.attributes || {};
+          const cat = x.relationships && x.relationships.catalog && x.relationships.catalog.data && x.relationships.catalog.data[0];
+          const art = a.artwork || (cat && cat.attributes && cat.attributes.artwork);
+          const sub = a.artistName || a.curatorName || (/playlist/.test(x.type) ? 'Playlist' : /album/.test(x.type) ? 'Album' : '');
+          return { id: x.id, type: x.type, name: a.name || '', sub, art: T.art(art, 120) };
+        });
+        return reply({ ok: true, section: sec, items });
+      }
+      if (action === 'search') {
+        const r = (await T.api('/v1/catalog/{sf}/search', { term: p.q, types: 'songs,albums,playlists,stations', limit: 10 })).results || {};
+        const pick = (arr) => (arr || []).map((x) => {
+          const a = x.attributes || {};
+          return { id: x.id, type: x.type, name: a.name || '', sub: a.artistName || a.curatorName || (x.type === 'stations' ? 'Station' : ''), art: T.art(a.artwork, 100) };
+        });
+        return reply({
+          ok: true,
+          songs: pick(r.songs && r.songs.data),
+          albums: pick(r.albums && r.albums.data),
+          playlists: pick(r.playlists && r.playlists.data),
+          stations: pick(r.stations && r.stations.data),
+        });
+      }
+      if (action === 'key') {
+        if (p.k === 'home') T.tab('home', true);
+        else T.key(p.k);
+        return reply({ ok: true });
+      }
+      return reply({ ok: false, err: 'unknown' });
+    } catch (e) {
+      return reply({ ok: false, err: String(e && (e.errorCode || e.message) || e).slice(0, 80) });
     }
   };
 
@@ -1128,8 +1323,11 @@ h2 { font-size: 19px; font-weight: 700; letter-spacing: -.02em; margin: 0 52px 6
     await settled(mk);
     diag(Object.assign({ ev: 'start', path: location.pathname }, mkState(mk)));
     T.status(mk.isAuthorized ? T.t('Собираю главную…') : T.t('Нужен вход в Apple ID'));
-    T.on('playbackStateDidChange', onState);
+    T.on('playbackStateDidChange', () => { onState(); pushMedia(true); });
+    T.on('nowPlayingItemDidChange', () => pushMedia(true));
+    T.on('playbackTimeDidChange', () => pushMedia(false));
     onState();
+    pushMedia(true);
     T.on('authorizationStatusDidChange', () => {
       diag(Object.assign({ ev: mk.isAuthorized ? 'signed-in' : 'signed-out' }, mkState(mk)));
       clearTimeout(outTimer);

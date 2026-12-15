@@ -2,11 +2,17 @@ package com.megarohas.amtv;
 
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.media.AudioManager;
+import android.media.MediaMetadata;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.os.Build;
+import android.os.SystemClock;
 import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.PixelFormat;
@@ -43,8 +49,14 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import org.json.JSONObject;
 
 /**
  * music.apple.com full screen in a WebView, driven by the remote through {@link Cursor}.
@@ -95,6 +107,11 @@ public class MainActivity extends Activity {
     };
     private String storefrontReload;                          // the storefront the site was reopened in
     private String pendingPlay;                               // `--es play ra.…`, kept until the page takes it
+    private RemoteServer remoteServer;
+    private final ConcurrentHashMap<String, CompletableFuture<String>> remotePending = new ConcurrentHashMap<>();
+    private final AtomicLong remoteSeq = new AtomicLong();
+    private MediaSession mediaSession;
+    private String lastMetaKey = "";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -131,6 +148,10 @@ public class MainActivity extends Activity {
         f.addAction(Intent.ACTION_DREAMING_STOPPED);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(dreams, f, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(dreams, f);
+        if (getSharedPreferences("amtv", MODE_PRIVATE).getBoolean("remote_on", false)) {
+            startRemoteServer();
+        }
+        initMediaSession();
     }
 
     @Override
@@ -637,6 +658,269 @@ public class MainActivity extends Activity {
         public void exit() {
             runOnUiThread(() -> moveTaskToBack(true));
         }
+
+        @JavascriptInterface
+        public String remoteInfo() {
+            return buildRemoteInfo();
+        }
+
+        @JavascriptInterface
+        public String remoteToggle(boolean on) {
+            getSharedPreferences("amtv", MODE_PRIVATE).edit().putBoolean("remote_on", on).apply();
+            if (on) startRemoteServer();
+            else stopRemoteServer();
+            return buildRemoteInfo();
+        }
+
+        @JavascriptInterface
+        public String remoteReset() {
+            String tok = RemoteServer.newToken();
+            getSharedPreferences("amtv", MODE_PRIVATE).edit().putString("remote_token", tok).apply();
+            if (remoteServer != null) remoteServer.setToken(tok);
+            return buildRemoteInfo();
+        }
+
+        @JavascriptInterface
+        public void remoteReply(String id, String json) {
+            if (id == null) return;
+            CompletableFuture<String> fut = remotePending.remove(id);
+            if (fut != null) fut.complete(json != null ? json : "{\"ok\":false}");
+        }
+
+        @JavascriptInterface
+        public void mediaState(int state, long posMs, long durMs, String title, String artist, String album) {
+            runOnUiThread(() -> updateMediaSession(state, posMs, durMs, title, artist, album));
+        }
+    }
+
+    private static final long SESSION_ACTIONS = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
+            | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP
+            | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS
+            | PlaybackState.ACTION_SEEK_TO | PlaybackState.ACTION_FAST_FORWARD | PlaybackState.ACTION_REWIND;
+
+    private void initMediaSession() {
+        mediaSession = new MediaSession(this, "AppleMusicTV");
+        mediaSession.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
+        Intent launch = new Intent(this, MainActivity.class);
+        mediaSession.setSessionActivity(PendingIntent.getActivity(this, 0, launch,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        mediaSession.setCallback(new MediaSession.Callback() {
+            @Override public void onPlay() { mediaCmd("play"); }
+            @Override public void onPause() { mediaCmd("pause"); }
+            @Override public void onStop() { mediaCmd("pause"); }
+            @Override public void onSkipToNext() { mediaCmd("next"); }
+            @Override public void onSkipToPrevious() { mediaCmd("prev"); }
+            @Override public void onSeekTo(long posMs) {
+                double sec = Math.max(0, posMs) / 1000.0;
+                web.evaluateJavascript("try{MusicKit.getInstance().seekToTime(" + sec + ")}catch(e){}", null);
+            }
+            @Override public void onFastForward() {
+                web.evaluateJavascript("try{var m=MusicKit.getInstance();m.seekToTime((m.currentPlaybackTime||0)+15)}catch(e){}", null);
+            }
+            @Override public void onRewind() {
+                web.evaluateJavascript("try{var m=MusicKit.getInstance();m.seekToTime(Math.max(0,(m.currentPlaybackTime||0)-15))}catch(e){}", null);
+            }
+        });
+    }
+
+    private void mediaCmd(String c) {
+        if (web == null) return;
+        web.evaluateJavascript("window.__tv&&__tv.command('" + c + "')", null);
+    }
+
+    private void updateMediaSession(int mkState, long posMs, long durMs, String title, String artist, String album) {
+        if (mediaSession == null) return;
+        String t = title == null ? "" : title, a = artist == null ? "" : artist, al = album == null ? "" : album;
+        boolean hasTrack = !t.isEmpty() || mkState == 1 || mkState == 2 || mkState == 3 || mkState == 6 || mkState == 8;
+        int pbState = mkState == 2 ? PlaybackState.STATE_PLAYING
+                : mkState == 3 ? PlaybackState.STATE_PAUSED
+                : (mkState == 1 || mkState == 6 || mkState == 8) ? PlaybackState.STATE_BUFFERING
+                : PlaybackState.STATE_STOPPED;
+        mediaSession.setPlaybackState(new PlaybackState.Builder()
+                .setActions(SESSION_ACTIONS)
+                .setState(pbState, Math.max(0, posMs), mkState == 2 ? 1f : 0f, SystemClock.elapsedRealtime())
+                .build());
+        String key = t + "|" + a + "|" + al + "|" + durMs;
+        if (hasTrack && !key.equals(lastMetaKey)) {
+            lastMetaKey = key;
+            mediaSession.setMetadata(new MediaMetadata.Builder()
+                    .putString(MediaMetadata.METADATA_KEY_TITLE, t)
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, a)
+                    .putString(MediaMetadata.METADATA_KEY_ALBUM, al)
+                    .putLong(MediaMetadata.METADATA_KEY_DURATION, Math.max(0, durMs))
+                    .build());
+        }
+        if (mediaSession.isActive() != hasTrack) mediaSession.setActive(hasTrack);
+    }
+
+    private synchronized void startRemoteServer() {
+        if (remoteServer != null && remoteServer.isRunning()) return;
+        android.content.SharedPreferences prefs = getSharedPreferences("amtv", MODE_PRIVATE);
+        String tok = prefs.getString("remote_token", "");
+        if (!RemoteServer.isValidTokenFormat(tok)) {
+            tok = RemoteServer.newToken();
+            prefs.edit().putString("remote_token", tok).apply();
+        }
+        if (remoteServer == null) {
+            remoteServer = new RemoteServer(raw("remote_ui"), tok, new RemoteServer.Handler() {
+                @Override public String handleState() { return handleRemoteState(); }
+                @Override public String handleAction(JSONObject body) { return handleRemoteAction(body); }
+            });
+        } else {
+            remoteServer.setToken(tok);
+        }
+        remoteServer.start();
+    }
+
+    private synchronized void stopRemoteServer() {
+        if (remoteServer != null) remoteServer.stop();
+        for (CompletableFuture<String> fut : remotePending.values()) fut.cancel(true);
+        remotePending.clear();
+    }
+
+    private String buildRemoteInfo() {
+        try {
+            boolean enabled = getSharedPreferences("amtv", MODE_PRIVATE).getBoolean("remote_on", false);
+            boolean up = remoteServer != null && remoteServer.isRunning();
+            String pairUrl = up ? remoteServer.getPairUrl() : "";
+            String displayUrl = up ? remoteServer.getDisplayUrl() : "";
+            JSONObject j = new JSONObject();
+            j.put("enabled", enabled);
+            j.put("running", up && !pairUrl.isEmpty());
+            j.put("url", displayUrl);
+            j.put("code", up ? RemoteServer.formatCode(remoteServer.getToken()) : "");
+            j.put("pairUrl", pairUrl);
+            j.put("qr", pairUrl.isEmpty() ? "" : RemoteServer.qrMatrix(pairUrl));
+            return j.toString();
+        } catch (Exception e) {
+            return "{\"enabled\":false,\"running\":false}";
+        }
+    }
+
+    private String evalRemoteAsync(String action, String payloadJson, long timeoutMs) {
+        if (!pageReady) return "{\"ok\":false,\"err\":\"loading\"}";
+        String id = String.valueOf(remoteSeq.incrementAndGet());
+        CompletableFuture<String> fut = new CompletableFuture<>();
+        remotePending.put(id, fut);
+        String call = "if(window.__tv&&__tv.remoteApi){__tv.remoteApi("
+                + JSONObject.quote(id) + "," + JSONObject.quote(action) + "," + payloadJson
+                + ");}else if(window.AmtvNative){AmtvNative.remoteReply(" + JSONObject.quote(id)
+                + ",'{\"ok\":false,\"err\":\"not_ready\"}');}";
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript(call, null);
+            else {
+                CompletableFuture<String> f = remotePending.remove(id);
+                if (f != null) f.complete("{\"ok\":false}");
+            }
+        });
+        try {
+            return fut.get(timeoutMs, TimeUnit.MILLISECONDS);
+        } catch (Exception e) {
+            return "{\"ok\":false,\"err\":\"timeout\"}";
+        } finally {
+            remotePending.remove(id);
+        }
+    }
+
+    private void putVolume(JSONObject j) {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am == null) return;
+            j.put("vol", am.getStreamVolume(AudioManager.STREAM_MUSIC));
+            j.put("maxVol", am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+            j.put("muted", am.isStreamMute(AudioManager.STREAM_MUSIC));
+        } catch (Exception ignored) {}
+    }
+
+    private String handleRemoteState() {
+        String raw = evalRemoteAsync("state", "{}", 2500);
+        try {
+            JSONObject j = new JSONObject(raw);
+            putVolume(j);
+            return j.toString();
+        } catch (Exception e) {
+            return raw;
+        }
+    }
+
+    private String handleRemoteAction(JSONObject body) {
+        String action = body.optString("action", "");
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if ("volUp".equals(action) || "volDown".equals(action) || "volSet".equals(action) || "volMute".equals(action)) {
+                if (am != null) {
+                    int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                    if ("volUp".equals(action)) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI);
+                    else if ("volDown".equals(action)) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI);
+                    else if ("volMute".equals(action)) am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, AudioManager.FLAG_SHOW_UI);
+                    else {
+                        int lvl = Math.max(0, Math.min(max, body.optInt("level", 0)));
+                        am.setStreamVolume(AudioManager.STREAM_MUSIC, lvl, AudioManager.FLAG_SHOW_UI);
+                    }
+                }
+                JSONObject res = new JSONObject().put("ok", true);
+                putVolume(res);
+                return res.toString();
+            }
+
+            JSONObject clean = new JSONObject();
+            if ("cmd".equals(action)) {
+                String c = body.optString("cmd", "");
+                if (!c.matches("play|pause|toggle|next|prev|shuffle|repeat|favorite|lyrics")) {
+                    return "{\"ok\":false,\"err\":\"invalid cmd\"}";
+                }
+                clean.put("cmd", c);
+                return evalRemoteAsync("cmd", clean.toString(), 4000);
+            }
+            if ("seek".equals(action)) {
+                double t = body.optDouble("time", -1);
+                if (Double.isNaN(t) || Double.isInfinite(t) || t < 0 || t > 86400) {
+                    return "{\"ok\":false,\"err\":\"invalid time\"}";
+                }
+                clean.put("time", t);
+                return evalRemoteAsync("seek", clean.toString(), 3000);
+            }
+            if ("search".equals(action)) {
+                String q = body.optString("q", "").trim();
+                if (q.isEmpty() || q.length() > 120) return "{\"ok\":false,\"err\":\"invalid query\"}";
+                clean.put("q", q);
+                return evalRemoteAsync("search", clean.toString(), 6000);
+            }
+            if ("library".equals(action)) {
+                String section = body.optString("section", "playlists");
+                if (!section.matches("playlists|recent|albums")) return "{\"ok\":false,\"err\":\"invalid section\"}";
+                clean.put("section", section);
+                return evalRemoteAsync("library", clean.toString(), 7000);
+            }
+            if ("playItem".equals(action) || "playNext".equals(action)) {
+                String type = body.optString("type", "");
+                String id = body.optString("id", "");
+                if (!type.matches("songs|albums|playlists|stations|library-songs|library-albums|library-playlists")
+                        || !id.matches("[A-Za-z0-9._-]{1,100}")) {
+                    return "{\"ok\":false,\"err\":\"invalid item\"}";
+                }
+                clean.put("type", type);
+                clean.put("id", id);
+                clean.put("shuffle", body.optBoolean("shuffle", false));
+                clean.put("later", body.optBoolean("later", false));
+                return evalRemoteAsync(action, clean.toString(), 6000);
+            }
+            if ("queueJump".equals(action)) {
+                int idx = body.optInt("index", -1);
+                if (idx < 0 || idx > 5000) return "{\"ok\":false,\"err\":\"invalid index\"}";
+                clean.put("index", idx);
+                return evalRemoteAsync("queueJump", clean.toString(), 4000);
+            }
+            if ("key".equals(action)) {
+                String k = body.optString("k", "");
+                if (!k.matches("up|down|left|right|ok|back|home")) return "{\"ok\":false,\"err\":\"invalid key\"}";
+                clean.put("k", k);
+                return evalRemoteAsync("key", clean.toString(), 3000);
+            }
+            return "{\"ok\":false,\"err\":\"unknown action\"}";
+        } catch (Exception e) {
+            return "{\"ok\":false,\"err\":\"error\"}";
+        }
     }
 
     private void setTv(boolean on) {
@@ -847,6 +1131,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (mediaSession != null) {
+            mediaSession.setActive(false);
+            mediaSession.release();
+            mediaSession = null;
+        }
+        stopRemoteServer();
         unregisterReceiver(dreams);
         AccessibilityManager am = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
         am.removeAccessibilityStateChangeListener(a11yChanged);

@@ -7,7 +7,7 @@
   &nbsp;
   <img src="https://img.shields.io/badge/Android-9%2B%20(API%2028)-1c1c22?style=for-the-badge" alt="Android 9+">
   &nbsp;
-  <img src="https://img.shields.io/badge/APK-~166%20KB-1c1c22?style=for-the-badge" alt="166 KB APK">
+  <img src="https://img.shields.io/badge/APK-~195%20KB-1c1c22?style=for-the-badge" alt="195 KB APK">
   &nbsp;
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1c1c22?style=for-the-badge" alt="MIT License"></a>
 </p>
@@ -15,6 +15,7 @@
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#gallery">Gallery</a> ·
+  <a href="#phone--laptop-remote">Phone & Laptop Remote</a> ·
   <a href="#highlights">Highlights</a> ·
   <a href="#performance">Performance</a> ·
   <a href="#architecture--security">Architecture & Security</a> ·
@@ -42,15 +43,31 @@ Everything plays through Apple's official web player ([music.apple.com](https://
 | **Now Playing (Carousel)** — 3-cover queue stage, symmetrical transport controls, and full-width scrubber | **Now Playing (Lyrics)** — bold `SF Pro` synced lyrics over a flowy album-art color mesh |
 | ![Browse](docs/screenshots/browse.jpg) | ![Radio](docs/screenshots/radio.jpg) |
 | **Browse** — floating glass navigation pill, editorial spotlights, and Top 100 charts | **Radio** — Apple Music 1, Hits, Country, and live shows across regional storefronts |
-| ![Album Detail](docs/screenshots/album.jpg) | ![Settings](docs/screenshots/settings.jpg) |
-| **Album** — artwork ambient glow, Play/Shuffle controls, and clean tracklist | **Settings** — centered frosted tvOS card layout |
+| ![Album Detail](docs/screenshots/album.jpg) | ![Phone and Laptop Remote](docs/screenshots/remote.jpg) |
+| **Album** — artwork ambient glow, Play/Shuffle controls, and clean tracklist | **Phone & Laptop Remote** — local Wi-Fi QR pairing and permanent 8-character code |
+
+## Phone & Laptop Remote
+
+Control playback, TV volume, your Apple Music library, search, and queue from **any iPhone, Android phone, or laptop** on the same Wi-Fi — with zero companion app installs and zero cloud servers.
+
+1. Open **Settings -> Phone & Laptop Remote** on the TV and press **Turn On** (off by default).
+2. **Phone (iPhone / Android):** Scan the locally rendered QR code with your camera, then optionally tap **Add to Home Screen** (PWA manifest + persistent pairing stays logged in across restarts).
+3. **Laptop / Desktop:** Open the local URL shown on the TV (e.g. `http://192.168.1.50:8765`), enter the 8-character access code once, and bookmark it. Wide screens automatically switch to a 2-column layout with keyboard shortcuts (`Space` Play/Pause, `Left`/`Right` Skip or `Shift`+Arrows seek 10s, `Up`/`Down` TV Volume, `M` Mute, `L` Lyrics, `/` Search).
+
+**What you can control:**
+- **Now Playing & TV Volume:** Live artwork with album-tinted backdrop, seekable scrubber, Play/Pause, Previous/Next, Favorite, Shuffle, Repeat, TV Lyrics toggle, and native TV `AudioManager` volume/mute.
+- **Library & Playlists:** Browse your Playlists, Recently Added, and Albums with one-tap **Play**, **Shuffle**, and **Play Next**.
+- **Search & Up Next:** Type on your phone or laptop keyboard to search Apple Music directly through the TV's session, play or queue results, jump to any track in Up Next, or open the **TV Pad** drawer for D-pad navigation.
+- **Hardened LAN security:** Private LAN IPs only, strict `Host` validation (anti-DNS-rebinding), no CORS, strict CSP, constant-time token checks with rate limiting (10 failed attempts/min), bounded 4-thread pool and 8 KB request cap, instant token rotation via **New Code**, and Apple cookies/tokens never leave the TV.
 
 ## Highlights
 
 - **Runs on Android 9+ (API 28+) and 32-bit ARM TVs:** lowered `minSdkVersion` and `d8 --min-api` to 28 with zero native `.so` binaries, fixing package parsing errors on older TVs such as Xiaomi Mi TV 4A.
 - **Native tvOS-inspired interface:** floating glass navigation bar, Top Picks cards with category eyebrows and color-matched footers, clean text-only Library pills, frosted grouped Settings, a minimal fast-lifting launch screen, and a custom acoustic-wave icon and TV banner.
 - **Real Apple `SF Pro` typography:** renders the UI and lyrics in Apple's variable `SF Pro` font loaded by `music.apple.com` with optical display tracking.
-- **Redesigned Now Playing:** 3-cover showcase (previous, current, next) with directional slide transitions, centered controls (Favorite, Shuffle, Previous, Play/Pause, Next, Repeat, Lyrics) with active dots, full-width elapsed/remaining scrubber, flowy album-art mesh backdrop, glowing word- and line-synced lyrics with intro dots, and artwork thumbnails in Up Next.
+- **Built-in Phone & Laptop Remote:** hardened, opt-in local Wi-Fi web controller with offline ISO 18004 QR code, persistent 8-character pairing code, PWA Home Screen support, Library/Playlists/Search/Queue/Volume control, and a responsive 2-column desktop view with keyboard shortcuts.
+- **Native Android `MediaSession`:** exposes live playback state, metadata, and transport controls to HDMI-CEC remotes, Google TV remote, Bluetooth headsets, and Android TV's Now Playing system controls.
+- **Redesigned Now Playing & smooth loading indicators:** 3-cover showcase (previous, current, next) with directional slide transitions, centered controls (Favorite, Shuffle, Previous, Play/Pause, Next, Repeat, Lyrics) with active dots, full-width elapsed/remaining scrubber, flowy album-art mesh backdrop, glowing word- and line-synced lyrics with zero-FBO edge fade, artwork thumbnails in Up Next, and smooth SVG loading rings across cards, rows, and buffering buttons.
 - **Engineered for 1 GB RAM / Mali-450 GPUs:** profiled on real Mi TV 4A hardware to cut GPU layers by ~72% while keeping animations silky and responsive.
 - **9 interface languages & automated CI releases:** supports English, Deutsch, Español, Français, Português, Русский, हिन्दी, 日本語, and 简体中文, with automated GitHub Actions APK builds on version tags.
 
@@ -101,7 +118,7 @@ Profiled live via Chrome DevTools Protocol (`tools/cdp.mjs`) on a **Xiaomi Mi TV
 
 | Metric | Measured on Mi TV 4A |
 |---|---|
-| Signed APK size | ~166 KB (zero external JARs/SDKs or native libraries) |
+| Signed APK size | ~195 KB (zero external JARs/SDKs or native libraries) |
 | GPU composited layers (Now Playing + lyrics) | 21 (reduced from 76) |
 | Main-thread JS CPU during playback | ~4% |
 | Style / Layout cost during playback | ~3% style / 0% layout |
@@ -117,14 +134,17 @@ Key optimizations behind those numbers:
 
 ```mermaid
 flowchart LR
-    Remote["TV Remote / Intents"] --> Native["MainActivity.java (WebView Shell)"]
+    Remote["TV Remote / MediaSession / Intents"] --> Native["MainActivity.java (WebView Shell)"]
+    Phone["Phone / Laptop Browser (LAN)"] -->|"X-AMTV-Token"| LAN["RemoteServer.java (Opt-in HTTP)"]
+    LAN --> Native
     Native --> UI["Injected TV UI (Shadow DOM + SF Pro)"]
     UI --> MK["Apple MusicKit JS (music.apple.com)"]
     MK --> DRM["Widevine Audio Playback"]
     Native -.->|"Blocks analytics & motion video"| Filter["Request Filter (xp.apple.com, mvod)"]
 ```
 
-- **Strict origin scope:** every network call stays on official `*.apple.com` / `*.itunes.apple.com` domains; Apple analytics (`xp.apple.com`) and hidden motion-artwork HLS video (`mvod.itunes.apple.com`) are blocked.
+- **Strict origin scope:** every outbound network call stays on official `*.apple.com` / `*.itunes.apple.com` domains; Apple analytics (`xp.apple.com`) and hidden motion-artwork HLS video (`mvod.itunes.apple.com`) are blocked.
+- **Opt-in local remote only:** `RemoteServer.java` is off by default, accepts only private RFC1918 LAN clients, validates `Host` against DNS rebinding, disables CORS, enforces constant-time token checks with rate limiting, and never exposes Apple cookies or tokens.
 - **Direct Apple ID sign-in:** authentication runs on `idmsa.apple.com`. `res/raw/signin.js` only draws a focus outline and routes D-pad arrows — it never reads input values or intercepts keystrokes.
 - **Minimal permissions:** only `INTERNET` and `ACCESS_NETWORK_STATE`, `android:allowBackup="false"`, and Widevine DRM (`RESOURCE_PROTECTED_MEDIA_ID`) granted exclusively to `*.apple.com`.
 
@@ -167,7 +187,7 @@ For persistent signing in GitHub Actions (`.github/workflows/release.yml`), opti
 
 ## Acknowledgments
 
-- **Shoutout to [megarohas](https://github.com/megarohas)** — creator of the original [megarohas/apple-music-android-tv](https://github.com/megarohas/apple-music-android-tv) project (MIT License). The core no-Gradle Android SDK pipeline, WebView MusicKit shell, D-pad focus engine, remote pointer, Apple ID sign-in helper, Widevine handling, and multi-language translation tables originated there. This repository builds upon that foundation with a redesigned visual identity, Android 9 support, native tvOS-inspired UI, Radio storefront fixes, and low-RAM Mali-450 optimizations.
+- **Shoutout to [megarohas](https://github.com/megarohas)** — creator of the original [megarohas/apple-music-android-tv](https://github.com/megarohas/apple-music-android-tv) project (MIT License). The core no-Gradle Android SDK pipeline, WebView MusicKit shell, D-pad focus engine, remote pointer, Apple ID sign-in helper, Widevine handling, and multi-language translation tables originated there. This repository builds upon that foundation with a redesigned visual identity, Android 9 support, native tvOS-inspired UI, Phone & Laptop LAN Remote, Android `MediaSession`, Radio storefront fixes, and low-RAM Mali-450 optimizations.
 - **Translations** — original French translation by [NeoNathoon](https://github.com/NeoNathoon).
 - **Icons** — UI controls incorporate glyphs from [Material Icons](https://github.com/google/material-design-icons) (Apache License 2.0); see [NOTICE](NOTICE).
 

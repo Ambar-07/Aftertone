@@ -80,6 +80,24 @@
 .set-val { font-size: 13.5px; color: rgba(255,255,255,.52); flex: none; }
 .item.focus .set-val { color: rgba(0,0,0,.55); }
 .set-meta { text-align: center; margin-top: 16px; font-size: 12px; color: rgba(255,255,255,.36); letter-spacing: .3px; }
+.rem-card { max-width: 680px; margin: 14px auto 0; padding: 26px 28px; border-radius: 20px; background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.09); box-shadow: 0 18px 44px rgba(0,0,0,.44); display: flex; align-items: center; gap: 28px; }
+.rem-qr { width: 196px; height: 196px; border-radius: 16px; background: #fff; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.rem-qr.off { background: rgba(255,255,255,.05); border: 1px dashed rgba(255,255,255,.16); color: rgba(255,255,255,.42); font-size: 13px; text-align: center; padding: 16px; }
+.rem-qr canvas { width: 184px; height: 184px; image-rendering: pixelated; }
+.rem-info { flex: 1; min-width: 0; }
+.rem-badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.62); }
+.rem-badge.on { background: rgba(48,209,88,.2); color: #30d158; }
+.rem-title { font-size: 22px; font-weight: 700; margin-top: 10px; color: #fff; letter-spacing: -.02em; }
+.rem-desc { font-size: 13px; line-height: 1.48; color: rgba(255,255,255,.65); margin-top: 6px; }
+.rem-url { margin-top: 10px; font-size: 13.5px; font-weight: 600; color: #f5f5f7; font-variant-numeric: tabular-nums;
+  padding: 7px 11px; border-radius: 9px; background: rgba(255,255,255,.07); display: inline-block; }
+.rem-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.rem-meta .rem-url { margin-top: 0; }
+.rem-code { font-size: 14px; font-weight: 700; letter-spacing: 1.4px; color: #fff; padding: 7px 12px; border-radius: 9px;
+  background: rgba(250,35,59,.18); border: 1px solid rgba(250,35,59,.38); font-variant-numeric: tabular-nums; }
+.rem-card .btns { margin-top: 16px; }
 `);
 
   // ---------------------------------------------------------------- shared pieces
@@ -426,15 +444,96 @@
 
   // ---------------------------------------------------------------- settings
 
+  function getRemoteInfo() {
+    try { return JSON.parse(T.native.remoteInfo ? T.native.remoteInfo() : '{}'); }
+    catch (e) { return {}; }
+  }
+
+  function paintQr(canvas, matrix) {
+    const sep = matrix ? matrix.indexOf(':') : -1;
+    if (sep <= 0) return false;
+    const n = parseInt(matrix.slice(0, sep), 10), bits = matrix.slice(sep + 1);
+    if (!n || bits.length < n * n) return false;
+    const pad = 4, total = n + pad * 2, scale = Math.max(4, Math.floor(184 / total));
+    canvas.width = canvas.height = total * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#0b0b0e';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (bits.charCodeAt(r * n + c) === 49) ctx.fillRect((c + pad) * scale, (r + pad) * scale, scale, scale);
+      }
+    }
+    return true;
+  }
+
+  S.remote = function (s) {
+    const qrBox = h('div', 'rem-qr off');
+    const badge = h('span', 'rem-badge');
+    const desc = h('div', 'rem-desc');
+    const urlEl = h('div', 'rem-url');
+    const codeEl = h('div', 'rem-code');
+    const metaRow = h('div', 'rem-meta', urlEl, codeEl);
+    const bToggle = h('div', { class: 'btn f', onok: () => {
+      const info = getRemoteInfo();
+      try { render(JSON.parse(T.native.remoteToggle(!info.enabled))); } catch (e) {}
+    } });
+    const bReset = h('div', { class: 'btn f', onok: () => {
+      try {
+        render(JSON.parse(T.native.remoteReset()));
+        T.toast('New access code generated — old devices disconnected');
+      } catch (e) {}
+    } }, 'New Code');
+    const btns = h('div', 'btns row', bToggle, bReset);
+
+    function render(info) {
+      const on = !!(info && info.enabled);
+      const running = !!(info && info.running && info.qr);
+      badge.textContent = running ? 'Active on Wi-Fi' : on ? 'No Wi-Fi IP' : 'Off';
+      badge.classList.toggle('on', running);
+      bToggle.textContent = on ? 'Turn Off' : 'Turn On';
+      bToggle.classList.toggle('red', !on);
+      bReset.hidden = !on;
+      if (running) {
+        const cv = h('canvas');
+        paintQr(cv, info.qr);
+        qrBox.className = 'rem-qr';
+        qrBox.replaceChildren(cv);
+        desc.textContent = 'Scan on iPhone/Android, or open the URL on your laptop and enter the code once. Stays paired until you tap New Code.';
+        urlEl.textContent = info.url || '';
+        codeEl.textContent = info.code ? 'Code: ' + info.code : '';
+        metaRow.hidden = !info.url;
+      } else {
+        qrBox.className = 'rem-qr off';
+        qrBox.replaceChildren(on ? 'Connect TV to Wi-Fi or Ethernet' : 'Phone Remote is off');
+        desc.textContent = on
+          ? 'Could not detect a local network IP on this TV. Check your Wi-Fi connection and reopen this screen.'
+          : 'Turn on to control playback, TV volume, queue, and search from your phone or laptop on the same Wi-Fi.';
+        metaRow.hidden = true;
+      }
+    }
+
+    s.page.append(
+      h('h1', { style: 'text-align:center;margin-bottom:8px' }, 'Remote Control'),
+      h('div', 'rem-card', qrBox, h('div', 'rem-info', badge, h('div', 'rem-title', 'Phone & Laptop Remote'), desc, metaRow, btns)));
+    render(getRemoteInfo());
+    s.focusEl = bToggle;
+    T.ready(s);
+  };
+
   S.settings = function (s) {
     const mk = T.mk();
     const curLang = (T.LANGS.find((l) => l[0] === T.lang) || ['', T.lang])[1];
+    const remVal = h('span', 'set-val', getRemoteInfo().enabled ? 'On' : 'Off');
     const item = (label, sub, val, run) => h('div', { class: 'item f row', onok: run },
       h('div', 'tx', h('div', 'a', label), sub ? h('div', 'b', sub) : null),
-      val ? h('span', 'set-val', val) : null);
+      val ? (typeof val === 'string' ? h('span', 'set-val', val) : val) : null);
+    s.onshow = () => { remVal.textContent = getRemoteInfo().enabled ? 'On' : 'Off'; };
     s.page.append(
       h('h1', { style: 'text-align:center;margin-bottom:8px' }, T.t('Настройки')),
       h('div', 'list set-wrap',
+        item('Phone & Laptop Remote', 'Control from iPhone, Android, or laptop on the same Wi-Fi', remVal, () => T.open('remote')),
         item(T.t('Язык'), null, curLang, () => T.menu(T.t('Язык'), T.LANGS.map(([id, name]) => (
           { label: name, on: id === T.lang, run: () => { if (id !== T.lang) T.setLang(id); } })))),
         item(T.t('Обновить данные'), T.t('Сбросить кэш подборок и медиатеки'), null, () => { T.forget(''); T.toast(T.t('Кэш сброшен')); }),

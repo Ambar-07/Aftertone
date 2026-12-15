@@ -103,6 +103,8 @@
 .np .tb .ic { font-size: 16px; }
 .np .tb.nav-btn .ic { font-size: 19px; }
 .np .tb.big .ic { font-size: 22px; }
+.np .tb .bspin { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; color: inherit; }
+.np .tb .bspin .sp { width: 22px; height: 22px; animation: amtvspin .75s linear infinite; }
 .np .tb.on { background: rgba(255,255,255,.28); color: #fff; }
 .np .tb.on:not(.fav)::after { content: ''; position: absolute; bottom: -7px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.9); }
 .np .tb.fav.on { color: #ff375f; background: rgba(255,55,95,.2); }
@@ -306,6 +308,8 @@
       loadLyrics();
     });
     bLyr.classList.toggle('on', showLyr);
+    T.toggleLyrics = () => bLyr._onok();
+    T.lyricsOn = () => showLyr;
 
     const fill = h('div', 'fill'), tNow = h('span', null, '0:00'), tRem = h('span', null, '');
     const fillAnim = fill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 1000, fill: 'both' });
@@ -700,8 +704,13 @@
       upNext();
     }
 
+    let playIconMode = '';
     function sync() {
-      bPlay.replaceChildren(T.icon(playing() ? 'pause' : 'play'));
+      const mode = (mk.playbackState === 1 || mk.playbackState === 8) ? 'buf' : playing() ? 'pause' : 'play';
+      if (mode !== playIconMode) {
+        playIconMode = mode;
+        bPlay.replaceChildren(mode === 'buf' && T.spinner ? T.spinner('bspin') : T.icon(mode === 'pause' ? 'pause' : 'play'));
+      }
       bShuffle.classList.toggle('on', !!mk.shuffleMode);
       bRepeat.classList.toggle('on', !!mk.repeatMode);
       driftStep();
@@ -766,7 +775,7 @@
       if (livePlay || marqs.size > 0) driftTimer = setTimeout(driftStep, gliding ? 50 : 120);
     }
 
-    s.ondrop = () => { clearTimeout(idleTimer); clearTimeout(tickTimer); clearTimeout(driftTimer); clearTimeout(bgHideT); };
+    s.ondrop = () => { clearTimeout(idleTimer); clearTimeout(tickTimer); clearTimeout(driftTimer); clearTimeout(bgHideT); delete T.toggleLyrics; };
     relayout();
     s.focusEl = bPlay;
   };
