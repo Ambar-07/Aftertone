@@ -94,7 +94,7 @@ Control playback, TV volume, your Apple Music library, search, and queue from **
 ```bash
 adb connect <TV-IP>:5555
 adb install -r amtv.apk
-adb shell am start -n com.megarohas.amtv/com.megarohas.amtv.MainActivity
+adb shell am start -n com.ambar.amtv/com.ambar.amtv.MainActivity
 ```
 
 > Tip: Turn off **USB / Network debugging** on your TV once installation is complete.
@@ -152,10 +152,10 @@ flowchart LR
 
 ```bash
 # Launch playback by Apple Music ID (ra.* station, pl.*/p.* playlist, album ID, i.* song)
-adb shell am start -n com.megarohas.amtv/.MainActivity --es play ra.978194965
+adb shell am start -n com.ambar.amtv/.MainActivity --es play ra.978194965
 
 # Control active playback
-adb shell am start -n com.megarohas.amtv/.MainActivity --es cmd next   # next | prev | pause | play | toggle | favorite | unfavorite
+adb shell am start -n com.ambar.amtv/.MainActivity --es cmd next   # next | prev | pause | play | toggle | favorite | unfavorite
 ```
 
 ## Build from Source
@@ -187,10 +187,9 @@ For persistent signing in GitHub Actions (`.github/workflows/release.yml`), opti
 
 ## Acknowledgments
 
-- **Shoutout to [megarohas](https://github.com/megarohas)** — creator of the original [megarohas/apple-music-android-tv](https://github.com/megarohas/apple-music-android-tv) project (MIT License). The core no-Gradle Android SDK pipeline, WebView MusicKit shell, D-pad focus engine, remote pointer, Apple ID sign-in helper, Widevine handling, and multi-language translation tables originated there. This repository builds upon that foundation with a redesigned visual identity, Android 9 support, native tvOS-inspired UI, Phone & Laptop LAN Remote, Android `MediaSession`, Radio storefront fixes, and low-RAM Mali-450 optimizations.
-- **Translations** — original French translation by [NeoNathoon](https://github.com/NeoNathoon).
+- **Shoutout to [megarohas](https://github.com/megarohas)** for the original inspiration and MIT-licensed foundation that kicked off this project.
 - **Icons** — UI controls incorporate glyphs from [Material Icons](https://github.com/google/material-design-icons) (Apache License 2.0); see [NOTICE](NOTICE).
 
 ## License
 
-[MIT](LICENSE) — original copyright notice preserved in [LICENSE](LICENSE).
+[MIT](LICENSE) — see [LICENSE](LICENSE) for full terms.

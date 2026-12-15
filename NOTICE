@@ -1,12 +1,12 @@
-AMTV — Apple Music for Android TV & Google TV (unofficial)
-Copyright (c) 2026 megarohas. Licensed under the MIT License (see LICENSE).
+AppleMusicTV — Apple Music for Android TV & Google TV (unofficial)
+Copyright (c) 2026 Ambar-07. Licensed under the MIT License (see LICENSE).
 
 Third-party material
 --------------------
-Icons: several glyphs in res/raw/tv_core.js (play, pause, next, previous, shuffle,
-repeat, search, home, settings and others) and the music note in the launcher icon
-and banner are based on Material Icons by Google, licensed under the Apache License,
-Version 2.0: https://github.com/google/material-design-icons/blob/master/LICENSE
+Icons: several UI glyphs in res/raw/tv_core.js (play, pause, next, previous, shuffle,
+repeat, search, home, settings and others) are based on Material Icons by Google,
+licensed under the Apache License, Version 2.0:
+https://github.com/google/material-design-icons/blob/master/LICENSE
 
 Trademarks
 ----------

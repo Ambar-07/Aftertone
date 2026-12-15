@@ -1,4 +1,4 @@
-package com.megarohas.amtv;
+package com.ambar.amtv;
 
 import android.util.Log;
 

@@ -1,4 +1,4 @@
-PKG       := com.megarohas.amtv
+PKG       := com.ambar.amtv
 SDK       ?= $(HOME)/Library/Android/sdk
 BT        ?= $(SDK)/build-tools/36.0.0
 PLATFORM  ?= $(SDK)/platforms/android-36/android.jar
@@ -18,7 +18,7 @@ ADB := adb $(if $(TV),-s $(TV))
 # `make DEV=1 …` (or `make dev`, `make dev-install`): a second, side-by-side install for testing,
 # with its own package, sign-in and data, so the everyday install is never touched.
 ifdef DEV
-PKG  := com.megarohas.amtv.dev
+PKG  := com.ambar.amtv.dev
 B    := build-dev
 APK  := $(B)/amtv-dev.apk
 else
@@ -54,7 +54,7 @@ install: $(APK)
 	$(ADB) install -r $(APK)
 
 start:
-	$(ADB) shell am start -n $(PKG)/com.megarohas.amtv.MainActivity
+	$(ADB) shell am start -n $(PKG)/com.ambar.amtv.MainActivity
 
 stop:
 	$(ADB) shell am force-stop $(PKG)
